@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Produtividade • Apuração & Medição</title>
+  <meta name="description" content="Sistema de Produtividade: apuração e medição por atividade, ciclo de 21 a 20.">
+  <meta name="theme-color" content="#0b1220">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2322d3ee'/%3E%3Cstop offset='1' stop-color='%2310b981'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M36 10 18 36h12l-4 18 20-28H34z' fill='%230b1220'/%3E%3C/svg%3E">
+  <style>
+    :root { --bg: #0b1220; --tx: #e6edf7; --tx2: #8b9bb4; --acc: #22d3ee; --good: #10b981; --line: rgba(255,255,255,.08); }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; background: var(--bg); color: var(--tx); font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; overflow: hidden; }
+    iframe { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; background: var(--bg); opacity: 0; transition: opacity .35s ease; }
+    iframe.pronto { opacity: 1; }
+    .tela { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 24px; text-align: center; transition: opacity .35s ease; }
+    .tela.oculta { opacity: 0; pointer-events: none; }
+    .logo { width: 64px; height: 64px; border-radius: 18px; display: grid; place-items: center; background: linear-gradient(135deg, var(--acc), var(--good)); box-shadow: 0 10px 40px rgba(34,211,238,.25); animation: pulso 1.6s ease-in-out infinite; }
+    .logo svg { width: 32px; height: 32px; }
+    @keyframes pulso { 0%,100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+    h1 { font-size: 22px; font-weight: 700; letter-spacing: -.01em; }
+    .sub { font-size: 11px; letter-spacing: .18em; color: var(--tx2); text-transform: uppercase; margin-top: 4px; }
+    .barra { width: 220px; height: 3px; border-radius: 3px; background: var(--line); overflow: hidden; }
+    .barra::after { content: ""; display: block; width: 40%; height: 100%; background: linear-gradient(90deg, var(--acc), var(--good)); animation: corre 1.2s ease-in-out infinite; }
+    @keyframes corre { 0% { transform: translateX(-100%); } 100% { transform: translateX(250%); } }
+    .msg { font-size: 14px; color: var(--tx2); max-width: 520px; line-height: 1.6; }
+    .msg code { background: rgba(255,255,255,.06); padding: 2px 6px; border-radius: 6px; color: var(--tx); font-size: 13px; }
+    .aviso { border: 1px solid rgba(245,158,11,.4); background: rgba(245,158,11,.08); border-radius: 14px; padding: 18px 20px; }
+    a.btn { display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 10px; border: 1px solid var(--line); color: var(--tx); text-decoration: none; font-size: 13px; font-weight: 600; background: rgba(255,255,255,.04); }
+    a.btn:hover { border-color: var(--acc); }
+    .dica { display: none; }
+    .dica.on { display: block; }
+  </style>
+</head>
+<body>
+  <div class="tela" id="tela">
+    <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#0b1220" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></div>
+    <div><h1>Produtividade</h1><div class="sub">Apuração &amp; Medição</div></div>
+    <div class="barra" id="barra"></div>
+    <div class="msg" id="msg">Carregando o sistema…</div>
+    <div class="dica" id="dica"><a class="btn" id="abrir" target="_blank" rel="noopener">Abrir em nova aba ↗</a></div>
+  </div>
+
+  <script>
+    // >>> Cole a URL da implantação do Apps Script entre as aspas (termina em /exec)
+    const URL_APP = 'COLE_AQUI_A_URL_DO_APPS_SCRIPT';
+
+    const tela = document.getElementById('tela'), msg = document.getElementById('msg');
+    const configurada = /^https:\/\/script\.google\.com\/.+\/exec/.test(URL_APP);
+
+    if (!configurada) {
+      document.getElementById('barra').style.display = 'none';
+      msg.className = 'msg aviso';
+      msg.innerHTML = '<b>Falta configurar o endereço do sistema.</b><br>No arquivo <code>index.html</code> deste repositório, ' +
+        'troque <code>COLE_AQUI_A_URL_DO_APPS_SCRIPT</code> pela URL da implantação do Apps Script ' +
+        '(Implantar › Gerenciar implantações, termina em <code>/exec</code>).';
+    } else {
+      document.getElementById('abrir').href = URL_APP;
+      const f = document.createElement('iframe');
+      f.src = URL_APP;
+      f.title = 'Produtividade • Apuração & Medição';
+      f.allow = 'fullscreen; clipboard-read; clipboard-write';
+      f.setAttribute('allowfullscreen', '');
+      f.addEventListener('load', function () {
+        f.classList.add('pronto');
+        tela.classList.add('oculta');
+      });
+      document.body.appendChild(f);
+      // se demorar muito (rede lenta ou bloqueio do navegador), oferece abrir direto
+      setTimeout(function () {
+        if (!f.classList.contains('pronto')) {
+          msg.textContent = 'Está demorando mais que o normal. Se não abrir, use o botão abaixo.';
+          document.getElementById('dica').classList.add('on');
+        }
+      }, 12000);
+    }
+  </script>
+</body>
+</html>
